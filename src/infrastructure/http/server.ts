@@ -1,23 +1,25 @@
-import express from 'express';
-import { InMemoryTaskRepository } from '../persistence/InMemoryTaskRepository.js';
-import { CreateTaskUseCase } from '../../application/use-cases/CreateTaskUseCase.js';
-import { ListTasksUseCase } from '../../application/use-cases/ListTasksUseCase.js';
-import { TaskController } from './controllers/TaskController.js';
-import { errorHandler } from './middlewares/errorHandler.js';
+import { createServer } from 'node:http';
+import { createApp } from './app.js';
 
-const app = express();
-app.use(express.json());
+const port = Number(process.env.PORT ?? 3000);
 
-const taskRepository = new InMemoryTaskRepository();
-const createTaskUseCase = new CreateTaskUseCase(taskRepository);
-const listTasksUseCase = new ListTasksUseCase(taskRepository);
-const taskController = new TaskController(createTaskUseCase, listTasksUseCase);
+if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+  throw new Error('PORT debe ser un número entero entre 1 y 65535.');
+}
 
-app.post('/tasks', taskController.create);
-app.get('/tasks', taskController.list);
-app.use(errorHandler);
+const server = createServer(createApp());
 
-const port = Number(process.env.PORT) || 3000;
-app.listen(port, () => {
-  console.log(`Servidor corriendo en http://localhost:${port}`);
+server.listen(port, () => {
+  console.log(`Servidor listo en http://localhost:${port}`);
 });
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    server.close((error) => {
+      if (error) {
+        console.error('Error al cerrar el servidor:', error);
+        process.exitCode = 1;
+      }
+    });
+  });
+}

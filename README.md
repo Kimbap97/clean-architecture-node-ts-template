@@ -1,20 +1,76 @@
-# Clean Architecture Template (Node.js + TypeScript)
+# Clean Architecture · Node.js + TypeScript
 
-Modelo arquitectonico de referencia basado en Clean Architecture / Ports & Adapters.
+Plantilla pequeña y lista para extender para crear APIs con arquitectura limpia y Ports & Adapters. Las reglas del negocio viven en `domain`, los casos de uso en `application` y Express junto con los adaptadores concretos en `infrastructure`.
+
+## Requisitos
+
+- Node.js 20 o superior
+- npm
+
+## Inicio rápido
+
+```bash
+npm ci
+npm run dev
+```
+
+El servidor queda disponible en `http://localhost:3000`. Para cambiar el puerto, define `PORT` (debe estar entre 1 y 65535).
+
+```bash
+npm test       # ejecuta Vitest una vez
+npm run build  # compila TypeScript a dist/
+npm start      # inicia la versión compilada
+```
 
 ## Estructura
-- src/domain: Entidades, errores de dominio y puertos.
-- src/application: Casos de uso.
-- src/infrastructure: Adaptadores HTTP (Express), persistencia y composicion en server.ts.
-- tests: Pruebas unitarias con Vitest.
-- docs/adr: Decisiones arquitectonicas.
 
-## Comandos
-- npm install
-- npm test
-- npm run build
-- npm run dev
+```text
+src/
+├── domain/                 # Entidades, errores y puertos
+├── application/            # Casos de uso
+└── infrastructure/
+    ├── http/               # Express, controladores y middleware
+    └── persistence/        # Adaptadores de persistencia
+tests/                      # Pruebas de casos de uso
+docs/adr/                   # Decisiones de arquitectura
+```
 
-## Endpoints
-- POST /tasks con body {"title": "Nueva tarea"}
-- GET /tasks
+Las dependencias apuntan hacia el dominio: `domain` no conoce Express ni la base de datos; `application` depende de puertos; `infrastructure` implementa esos puertos y conecta el sistema. `createApp()` permite componer la API sin abrir un puerto, lo que facilita probarla.
+
+## API de ejemplo
+
+### `GET /health`
+
+Comprueba que el proceso responde:
+
+```json
+{ "status": "ok" }
+```
+
+### `POST /tasks`
+
+Crea una tarea. El título se recorta y debe tener entre 3 y 120 caracteres.
+
+```bash
+curl -X POST http://localhost:3000/tasks \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Preparar el proyecto"}'
+```
+
+Responde `201 Created` con la tarea creada.
+
+### `GET /tasks`
+
+Lista las tareas creadas durante la vida del proceso. La implementación inicial usa memoria; los datos se reinician al reiniciar el servidor.
+
+Los errores tienen un formato JSON estable con `error` y `message`. JSON mal formado responde `400`, cuerpos mayores a 10 KB responden `413` y rutas inexistentes responden `404`.
+
+## Extender la plantilla
+
+1. Añade reglas y entidades en `domain`.
+2. Declara puertos en `domain/ports` y casos de uso en `application/use-cases`.
+3. Implementa adaptadores en `infrastructure` y conéctalos en `createApp()`.
+4. Añade pruebas para reglas y casos de uso en `tests`.
+5. Registra decisiones importantes en `docs/adr`.
+
+Consulta [ADR 001](docs/adr/001-clean-architecture-ports-adapters.md) para la decisión de arquitectura.

@@ -1,0 +1,28 @@
+import express, { type ErrorRequestHandler } from 'express';
+import { InMemoryTaskRepository } from '../persistence/InMemoryTaskRepository.js';
+import { CreateTaskUseCase } from '../../application/use-cases/CreateTaskUseCase.js';
+import { ListTasksUseCase } from '../../application/use-cases/ListTasksUseCase.js';
+import { TaskController } from './controllers/TaskController.js';
+import { errorHandler } from './middlewares/errorHandler.js';
+
+export function createApp() {
+  const app = express();
+  const taskRepository = new InMemoryTaskRepository();
+  const taskController = new TaskController(
+    new CreateTaskUseCase(taskRepository),
+    new ListTasksUseCase(taskRepository)
+  );
+
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '10kb' }));
+  app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+  app.post('/tasks', taskController.create);
+  app.get('/tasks', taskController.list);
+  app.use((_req, res) => res.status(404).json({
+    error: 'NOT_FOUND',
+    message: 'La ruta solicitada no existe.',
+  }));
+  app.use(errorHandler as ErrorRequestHandler);
+
+  return app;
+}

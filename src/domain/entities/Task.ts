@@ -11,9 +11,16 @@ export class Task {
   private constructor(private readonly props: TaskProps) {}
 
   static create(id: string, rawTitle: string): Task {
+    if (!id.trim()) {
+      throw new DomainError('El identificador de la tarea es obligatorio.', 'INVALID_ID');
+    }
+
     const title = rawTitle.trim();
     if (title.length < 3) {
       throw new DomainError('El título debe tener al menos 3 caracteres.', 'INVALID_TITLE');
+    }
+    if (title.length > 120) {
+      throw new DomainError('El título no puede superar los 120 caracteres.', 'INVALID_TITLE');
     }
 
     return new Task({
@@ -25,6 +32,6 @@ export class Task {
   }
 
   toPrimitives(): TaskProps {
-    return { ...this.props };
+    return { ...this.props, createdAt: new Date(this.props.createdAt) };
   }
 }
