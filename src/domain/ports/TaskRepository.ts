@@ -1,6 +1,8 @@
-import { Task } from '../entities/Task.js';
+import type { Task } from '../entities/Task.js';
 
 export interface TaskRepository {
   save(task: Task): Promise<void>;
-  findAll(): Promise<Task[]>;
+  findById(id: string): Promise<Task | undefined>;
+  findAll(): Promise<readonly Task[]>;
+  delete(id: string): Promise<void>;
 }
