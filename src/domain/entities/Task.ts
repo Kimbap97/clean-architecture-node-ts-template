@@ -35,6 +35,18 @@ export class Task {
     });
   }
 
+  complete(): Task {
+    if (this.props.completed) {
+      return this;
+    }
+
+    return new Task({
+      ...this.props,
+      completed: true,
+      createdAt: new Date(this.props.createdAt),
+    });
+  }
+
   toPrimitives(): TaskProps {
     return { ...this.props, createdAt: new Date(this.props.createdAt) };
   }

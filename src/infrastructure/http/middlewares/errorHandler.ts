@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { DomainError } from '../../../domain/errors/DomainError.js';
+import { ApplicationError } from '../../../application/errors/ApplicationError.js';
 
 interface HttpError extends Error {
   status?: number;
@@ -16,6 +17,11 @@ export function errorHandler(
 
   if (err instanceof DomainError) {
     res.status(400).json({ error: err.code, message: err.message });
+    return;
+  }
+
+  if (err instanceof ApplicationError) {
+    res.status(err.statusCode).json({ error: err.code, message: err.message });
     return;
   }
 

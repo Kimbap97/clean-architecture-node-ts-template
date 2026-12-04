@@ -65,11 +65,31 @@ Responde `201 Created` con la tarea creada.
 
 Lista las tareas creadas durante la vida del proceso. La implementación inicial usa memoria; los datos se reinician al reiniciar el servidor.
 
-Los errores tienen un formato JSON estable con `error` y `message`. JSON mal formado responde `400`, cuerpos mayores a 10 KB responden `413` y rutas inexistentes responden `404`.
+### `GET /tasks/:id`
+
+Devuelve una tarea por su identificador o `404 Not Found` si no existe.
+
+### `PATCH /tasks/:id/complete`
+
+Marca una tarea como completada. La operación es idempotente: repetirla conserva el estado completado. Responde `200 OK` con la tarea actualizada o `404 Not Found` si el identificador no existe.
+
+```bash
+curl -X PATCH http://localhost:3000/tasks/ID_DE_TAREA/complete
+```
+
+### `DELETE /tasks/:id`
+
+Elimina una tarea y responde `204 No Content`. Devuelve `404 Not Found` si no existe.
+
+```bash
+curl -X DELETE http://localhost:3000/tasks/ID_DE_TAREA
+```
+
+Los errores tienen un formato JSON estable con `error` y `message`. JSON mal formado responde `400`, cuerpos mayores a 10 KB responden `413`, tareas inexistentes responden `404` y rutas inexistentes responden `404`.
 
 ## Integración continua
 
-Cada push a `main` y cada pull request ejecutan instalación reproducible (`npm ci`), compilación, pruebas existentes y `npm audit` sobre Node.js 20, 22 y 24.
+Cada push a `main` y cada pull request ejecutan instalación reproducible (`npm ci`), compilación, pruebas unitarias y HTTP, y `npm audit` sobre Node.js 20, 22 y 24.
 
 ## Extender la plantilla
 
