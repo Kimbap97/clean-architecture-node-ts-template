@@ -1,5 +1,7 @@
 # Clean Architecture · Node.js + TypeScript
 
+[![CI](https://github.com/Kimbap97/clean-architecture-node-ts-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Kimbap97/clean-architecture-node-ts-template/actions/workflows/ci.yml)
+
 Plantilla pequeña y lista para extender para crear APIs con arquitectura limpia y Ports & Adapters. Las reglas del negocio viven en `domain`, los casos de uso en `application` y Express junto con los adaptadores concretos en `infrastructure`.
 
 ## Requisitos
@@ -35,7 +37,7 @@ tests/                      # Pruebas de casos de uso
 docs/adr/                   # Decisiones de arquitectura
 ```
 
-Las dependencias apuntan hacia el dominio: `domain` no conoce Express ni la base de datos; `application` depende de puertos; `infrastructure` implementa esos puertos y conecta el sistema. `createApp()` permite componer la API sin abrir un puerto, lo que facilita probarla.
+Las dependencias apuntan hacia el dominio: `domain` no conoce Express ni la base de datos; `application` depende de puertos; `infrastructure` implementa esos puertos y conecta el sistema. `createApp()` permite componer la API sin abrir un puerto e inyectar otro `TaskRepository`, lo que facilita probarla y reemplazar la persistencia.
 
 ## API de ejemplo
 
@@ -64,6 +66,10 @@ Responde `201 Created` con la tarea creada.
 Lista las tareas creadas durante la vida del proceso. La implementación inicial usa memoria; los datos se reinician al reiniciar el servidor.
 
 Los errores tienen un formato JSON estable con `error` y `message`. JSON mal formado responde `400`, cuerpos mayores a 10 KB responden `413` y rutas inexistentes responden `404`.
+
+## Integración continua
+
+Cada push a `main` y cada pull request ejecutan instalación reproducible (`npm ci`), compilación, pruebas existentes y `npm audit` sobre Node.js 20, 22 y 24.
 
 ## Extender la plantilla
 

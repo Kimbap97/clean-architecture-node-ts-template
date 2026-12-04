@@ -4,10 +4,15 @@ import { CreateTaskUseCase } from '../../application/use-cases/CreateTaskUseCase
 import { ListTasksUseCase } from '../../application/use-cases/ListTasksUseCase.js';
 import { TaskController } from './controllers/TaskController.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import type { TaskRepository } from '../../domain/ports/TaskRepository.js';
 
-export function createApp() {
+export interface AppDependencies {
+  readonly taskRepository?: TaskRepository;
+}
+
+export function createApp(dependencies: AppDependencies = {}) {
   const app = express();
-  const taskRepository = new InMemoryTaskRepository();
+  const taskRepository = dependencies.taskRepository ?? new InMemoryTaskRepository();
   const taskController = new TaskController(
     new CreateTaskUseCase(taskRepository),
     new ListTasksUseCase(taskRepository)

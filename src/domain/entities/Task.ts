@@ -1,18 +1,22 @@
 import { DomainError } from '../errors/DomainError.js';
 
 export interface TaskProps {
-  id: string;
-  title: string;
-  completed: boolean;
-  createdAt: Date;
+  readonly id: string;
+  readonly title: string;
+  readonly completed: boolean;
+  readonly createdAt: Date;
 }
 
 export class Task {
   private constructor(private readonly props: TaskProps) {}
 
   static create(id: string, rawTitle: string): Task {
-    if (!id.trim()) {
+    if (typeof id !== 'string' || id.trim().length === 0) {
       throw new DomainError('El identificador de la tarea es obligatorio.', 'INVALID_ID');
+    }
+
+    if (typeof rawTitle !== 'string') {
+      throw new DomainError('El título debe ser texto.', 'INVALID_TITLE');
     }
 
     const title = rawTitle.trim();

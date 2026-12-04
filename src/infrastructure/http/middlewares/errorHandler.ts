@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { DomainError } from '../../../domain/errors/DomainError.js';
 
 interface HttpError extends Error {
@@ -12,24 +12,24 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ) {
-  const httpError = err as HttpError;
+  const httpError = typeof err === 'object' && err !== null ? (err as HttpError) : undefined;
 
   if (err instanceof DomainError) {
     res.status(400).json({ error: err.code, message: err.message });
     return;
   }
 
-  if (httpError.type === 'entity.parse.failed') {
+  if (httpError?.type === 'entity.parse.failed') {
     res.status(400).json({ error: 'INVALID_JSON', message: 'El cuerpo debe contener JSON válido.' });
     return;
   }
 
-  if (httpError.type === 'entity.too.large') {
+  if (httpError?.type === 'entity.too.large') {
     res.status(413).json({ error: 'PAYLOAD_TOO_LARGE', message: 'El cuerpo de la solicitud supera el límite permitido.' });
     return;
   }
 
-  if (typeof httpError.status === 'number' && httpError.status >= 400 && httpError.status < 500) {
+  if (typeof httpError?.status === 'number' && httpError.status >= 400 && httpError.status < 500) {
     res.status(httpError.status).json({ error: 'BAD_REQUEST', message: 'La solicitud no es válida.' });
     return;
   }
